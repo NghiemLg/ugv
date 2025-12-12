@@ -1,0 +1,91 @@
+# ============================
+# ROS 2 / Colcon
+# ============================
+
+# Build, install, and log directories created by colcon
+build/
+install/
+log/
+
+# Colcon metadata
+.colcon/
+colcon.meta
+
+# CMake build artifacts
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.cmake
+*.pc
+*.ninja
+.ninja_deps
+.ninja_log
+
+# Compiled shared libraries / executables
+*.so
+*.a
+*.out
+*.exe
+
+# Launch/test result files
+*.test
+*.xml
+test_results/
+
+# ============================
+# Python (cho ROS2 package viết bằng Python)
+# ============================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# ============================
+# Logs, configs, và IDE
+# ============================
+
+# Logs
+*.log
+
+# VS Code
+.vscode/
+
+# CLion / JetBrains IDE
+.idea/
+
+# Eclipse
+.project
+.cproject
+.settings/
+
+# ============================
+# Misc
+# ============================
+
+# macOS
+.DS_Store
+
+# Thumbs.db (Windows)
+Thumbs.db
+
+# Backup / temp
+*~
+*.swp
+*.swo

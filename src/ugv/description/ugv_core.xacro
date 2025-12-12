@@ -1,0 +1,78 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="ugv_core">
+  <!-- Include parameters -->
+  <xacro:include filename="$(find ugv)/robot_parameters.xacro" />
+
+  <!-- ===== Wheel Macro (ĐỊNH NGHĨA TRƯỚC KHI DÙNG) ===== -->
+  <xacro:macro name="wheel" params="prefix x y">
+    <link name="${prefix}_wheel">
+      <visual>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="wheel_black"/>
+        <origin rpy="0 0 0"/>
+      </visual>
+      <collision>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <origin rpy="0 0 0"/>
+      </collision>
+      <inertial>
+        <mass value="1.0"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.01" iyy="0.01" izz="0.01" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+    </link>
+
+    <!-- Joint PHẢI NẰM TRONG MACRO -->
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel"/>
+      <origin xyz="${x} ${y} 0" rpy="1.5708 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit effort="10" velocity="10"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- ===== World Link ===== -->
+  <link name="world"/>
+
+  <!-- ===== Base Link (Chassis) ===== -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <material name="chassis_grey"/>
+      <origin xyz="0 0 ${chassis_height/2}"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <origin xyz="0 0 ${chassis_height/2}"/>
+    </collision>
+    <inertial>
+      <mass value="10.0"/>
+      <origin xyz="0 0 ${chassis_height/2}"/>
+      <inertia ixx="0.4" iyy="0.8" izz="1.0" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- ===== World to Base Joint ===== -->
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ===== Instantiate 4 Wheels ===== -->
+  <xacro:wheel prefix="fl" x="${ chassis_length/2 - wheel_radius}" y="${ chassis_width/2 - wheel_width/2}"/>
+  <xacro:wheel prefix="fr" x="${ chassis_length/2 - wheel_radius}" y="${-chassis_width/2 + wheel_width/2}"/>
+  <xacro:wheel prefix="rl" x="${-chassis_length/2 + wheel_radius}" y="${ chassis_width/2 - wheel_width/2}"/>
+  <xacro:wheel prefix="rr" x="${-chassis_length/2 + wheel_radius}" y="${-chassis_width/2 + wheel_width/2}"/>
+
+</robot>

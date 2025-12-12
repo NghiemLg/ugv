@@ -1,0 +1,139 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="sensors">
+    <!-- Include parameters -->
+  <xacro:include filename="$(find ugv)/robot_parameters.xacro" />
+
+
+  <!-- ===== IMU Sensor ===== -->
+  <link name="imu_link">
+    <visual>
+      <geometry>
+        <box size="0.02 0.02 0.01"/>
+      </geometry>
+      <material name="sensor_blue"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.02 0.02 0.01"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.01"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="1e-6" iyy="1e-6" izz="1e-6" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 ${chassis_height/2}" rpy="0 0 0"/>  
+  </joint>
+
+  <!-- ===== Gimbal ===== -->
+  <link name="camera_gimbal_yaw_link">
+    <visual><geometry><cylinder radius="0.02" length="0.02"/></geometry><material name="sensor_blue"/></visual>
+    <collision><geometry><cylinder radius="0.02" length="0.02"/></geometry></collision>
+    <inertial><mass value="0.05"/><origin xyz="0 0 0"/><inertia ixx="1e-4" iyy="1e-4" izz="1e-4" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <!-- ===== Gimbal Joint ===== -->
+
+  <joint name="camera_gimbal_yaw_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="camera_gimbal_yaw_link"/>
+    <origin xyz="${cam_x} ${cam_y} ${cam_z}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="5" velocity="2"/>
+  </joint>
+  
+  <!-- ===== Gimbal pitch link ===== -->
+  <link name="camera_gimbal_pitch_link">
+    <visual><geometry><cylinder radius="0.02" length="0.02"/></geometry><material name="sensor_blue"/></visual>
+    <collision><geometry><cylinder radius="0.02" length="0.02"/></geometry></collision>
+    <inertial><mass value="0.05"/><origin xyz="0 0 0"/><inertia ixx="1e-4" iyy="1e-4" izz="1e-4" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+
+  <!-- ===== Gimbal pitch Joint ===== -->
+  <joint name="camera_gimbal_pitch_joint" type="continuous">
+    <parent link="camera_gimbal_yaw_link"/>
+    <child link="camera_gimbal_pitch_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.7854" upper="0.7854" effort="5" velocity="2"/>
+  </joint>
+
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.05 0.05 0.05"/></geometry>
+      <material name="sensor_blue"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </visual>
+    <collision><geometry><box size="0.05 0.05 0.05"/></geometry></collision>
+    <inertial><mass value="0.1"/><origin xyz="0 0 0"/><inertia ixx="1e-3" iyy="1e-3" izz="1e-3" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  
+  <joint name="camera_mount_joint" type="fixed">
+    <parent link="camera_gimbal_pitch_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.05 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Optical frame rotation: x right, y down, z forward -->
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_depth_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-1.5708} 0 ${-1.5708}"/>
+  </joint>
+
+  <link name="camera_depth_optical_frame">
+    <inertial><mass value="1e-6"/><origin xyz="0 0 0"/><inertia ixx="1e-9" iyy="1e-9" izz="1e-9" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+
+
+
+
+  <!-- ===== Lidar 3D - Ouster OS0-32 ===== -->
+  <link name="lidar_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.04" length="0.07"/>
+      </geometry>
+      <material name="sensor_blue"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.04" length="0.07"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.33"/>  <!-- OS0 actual mass ~330g -->
+      <origin xyz="0 0 0"/>
+      <inertia ixx="2e-4" iyy="2e-4" izz="1e-4" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="${lidar_x} ${lidar_y} ${lidar_z}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Lidar Optical Frame (REP-103: Z forward, X right, Y down) -->
+  <link name="lidar_optical_frame">
+    <inertial>
+      <mass value="1e-6"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="1e-9" iyy="1e-9" izz="1e-9" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_optical_joint" type="fixed">
+    <parent link="lidar_link"/>
+    <child link="lidar_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+</robot>
+
